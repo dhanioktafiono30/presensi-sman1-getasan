@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presensi Siswa - SMAN 1 Getasan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto p-4 md:p-8 max-w-2xl">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800">Presensi Siswa</h1>
+            <p class="text-gray-600 mt-2">SMAN 1 Getasan</p>
+        </div>
+
+        <!-- Tombol Rekap Presensi -->
+        <div class="mb-6 text-center">
+            <a href="rekap.html" target="_blank" class="inline-block bg-green-500 text-white font-semibold py-2 px-6 rounded-lg hover:bg-green-600 transition-colors shadow-md">
+                Lihat Rekap Presensi
+            </a>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+             <div id="info-waktu" class="mb-4 text-center p-3 rounded-lg text-sm"></div>
+            <form id="attendanceForm">
+                <div class="grid grid-cols-1 gap-6">
+                    <div>
+                        <label for="kelas" class="block text-sm font-medium text-gray-700 mb-1">Pilih Kelas</label>
+                        <select id="kelas" name="kelas" required class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                            <option value="" disabled selected>-- Pilih Kelas --</option>
+                            <option value="X A">X A</option>
+                            <option value="X B">X B</option>
+                            <option value="X C">X C</option>
+                            <option value="X D">X D</option>
+                            <option value="X E">X E</option>
+                            <option value="XI A">XI A</option>
+                            <option value="XI B">XI B</option>
+                            <option value="XI C">XI C</option>
+                            <option value="XI D">XI D</option>
+                            <option value="XI E">XI E</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="nama" class="block text-sm font-medium text-gray-700 mb-1">Pilih Nama Siswa</label>
+                        <select id="nama" name="nama" required disabled class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-100">
+                            <option value="" disabled selected>-- Pilih Kelas Terlebih Dahulu --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="keterangan" class="block text-sm font-medium text-gray-700 mb-1">Keterangan</label>
+                        <select id="keterangan" name="keterangan" required class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                            <!-- Options will be populated by JavaScript -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                    <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-300 shadow-md">
+                        Kirim Absensi
+                    </button>
+                </div>
+            </form>
+            
+            <div id="message" class="mt-6 text-center p-4 rounded-lg hidden"></div>
+
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz1YWSUjXfE56fLiUE836ew27YcvRD5NE9jgFbo40UzObLjDPubZWify8jW2FYPg9kVQA/exec";
+
+        const students = {
+            "X A": ["Addin Hafidz", "Alfredo Jenerio Nino*", "Alvina Marsya Vinanda", "Aprilia Karena Wardhani", "Ardian Adi Setiawan", "Ardian Toha Mahson", "Ayub Alan Prasetio*", "Ayundha Silvia Putri", "Azarya Kusuma Wardana*", "Brieant Mietta Alfa Rosa", "Dani Setiawan", "Daniel Candra Putra Efendy*", "Dwipa Aldi Pangestu", "Garcelia Viloviana*", "Iftita Chayati", "Inggrit Natasya Jelita", "Lutfia Ardyna Permata Putri", "Maya Aulia Ramadani", "Muhammad Bima Mahendra", "Muhammad Nizam Nasrullah", "Nabila Dwi Andini", "Novisa Nurul Ambarsari", "Novita Dinda Amelia", "Novita Muzzayanah", "Olivia Citra Amanda", "Putri Lintang Asyfa", "Raffa Irsyad Permana", "Ratri Kusumaningrum", "Reza Adi Saputra", "Rischa Amelia Qurrotul A'Yun", "Salsabila Putri Azita", "Shifa Azzahra", "Tesalonika Olvy Hermaputri*", "Wika Wiguna Nagarabhakti*", "Wulan Noviasari"],
+            "X B": ["Adita Nur Cahyo", "Afrida Aulia Anjani", "Aghma Aulia", "Albar Cahyo Alghifari", "Alfarizky Ihsan Nugroho", "Ananda Putri Wijaya***", "Andika Putra Pratama***", "Andre Abdul Majid", "Ania Angelita", "Aprilia Sifa Zahro Tusita", "Ardiyanto", "Arif Nur Alam", "Asrofi Rindra Suryawan", "Aulia Intan Kusuma Dewi", "Citta Annya Kovida***", "Diandra Lutfia Rahni Azzahra", "Dinda Feyruz Chaliza", "Fatmalia", "Guntur Sadewa", "Kalis Gotama***", "Kenzo Prasetyo Pratama", "Khanza Aira Nur Ramadani", "Kirana Balqis", "Laura Febri Valenia***", "Mareta Ayu Ning Tyaz***", "Mayda Dwiana", "Mega Dewi Lestari", "Ragil Bayu Prastyo", "Rizky Putri Fadila", "Shyfa Risti Aulia", "Sofi Aulia Rahmawati", "Syahrini Tiara Putri", "Tesalonika Dyah Puspitasari", "Vallery Anaesthesia Carmen", "Wastu Nendya Thama Pradipta***", "Yolpandi"],
+            "X C": ["Achmad Nurrudin", "Adi Dwi Wardana*", "Agung Setyo Nugroho", "Alfina Salsabila Nur Rohimah", "Amelia Kusuma Wardani", "Amelia Uswatun Chasanah", "Anisa Lufvi Aydroh", "Aprilia Minana Ari Wa'Alfa", "Arman Samuel Zhendy Sinaga*", "Arummi Naisila Ardani", "Azahra Vivian Putri Lela", "Bagas Setiawan", "Bekti Setiana*", "Bryan Bintang Septiano*", "Elva Septiana Madina", "Endhang Mawarsih", "Evrita Eka Noviani", "Febriani Sari Putri", "Fitriana Sri Mulyani", "Geovano Peter Jerico*", "Hakavilla Bryliant Octa Mizzel*", "Keisha Juanita Bennetty*", "Megasari Afrida Hutami*", "Miftahul Ariyaty Alani", "Nur Adi Pratama", "Nur Azizah", "Raditya Yuvi Reswara", "Regina Aprilia Putri*", "Satriya Pradana Triyoto Putra", "Surati", "Taufik Efendi", "Wahyu Ningsih", "Yohana Naya Sika", "Yosia Zefanya*", "Yuwanaezer Felix Ferdhinan*", "Zahra Aqila Zarifin"],
+            "X D": ["Afifah Risma Alivia", "Anindya Ramadhani", "Aqil Azib Nugroho", "Azalia Salwa Azzahra", "Bagas Aji Prasetyo", "Bayu Budi Prakoso", "Desti Anggarani", "Dian Sri Utari", "Fasa Lati Farani", "Fatiha Luqyana Aqila Fairuz", "Galih Adi Saputra", "Ilhaman Na'Afi", "Intan Nurul Aini", "Kevin Aprilio", "Marsya Endah Khoyranie", "Meira Murwati", "Munawaroh", "Mutia Tantri", "Nandiva Bilkis Wijayanti", "Nova Santoso", "Putri Aulia Wulandari", "Putri Nur Hidayah", "Putut Prianggoro", "Raditya Rizkiyawan", "Rafa Langit Ramadhan", "Rahma Aulia", "Ria Ameliya", "Rifaya Syaifa Meherunissa", "Risyafa Ambar Febriana", "Rohmad Nur Arifin", "Salsabila Febriani", "Syaiful Huda", "Vito Jaya Satriya", "Wahida Nuri Agustina", "Zidan Choirul Alfan"],
+            "X E": ["Aisyiela Tsabita Ekamulyana", "Alifia Wika Nuzul Pratiwi", "Alviyano Natannael Setiawan*", "Andhika Maulana", "Anindian Ega Praditya", "Antonius Mahendra Avendi*", "Calista Ayu Afifah", "Christian Yosia*", "Glenndy Lucky Tampung*", "Isna Dewi Rahmayani", "Isyara Fabby Inayah", "Jenny Yuniar Pertiwi", "Karunia Wening Meilani", "Kaysha Izzatul Milla", "Kristiyaningsih", "Kurniawan Edi Nugroho", "Lusiana Widyaningtyas*", "Monica Febriana*", "Muhammad Aris Romadzona", "Muhammad Azka", "Mustika Cahya Pramita", "Naufita Destya Isputri", "Nindya Monata", "Qonita Althaf Ramadhani", "Rafka Angger Arfiandi*", "Rani Putri Yana Ramadhani", "Revilyno Angga Pratama*", "Rifki Fibil Nicolas", "Riyan Ardiyansah", "Siti Khotimah", "Syifa Nurul Sholehah", "Vanessa Nawang Anggraeni", "Wahyu Mentari Ningsih", "Yohanes Tangguh*", "Yuliana Khoirun Nisa Puspa Wardani"],
+            "XI A": ["Adam Fariz Yuliano", "Afinsya Indah Lestari", "Azril Fathur Rahman", "Bram Rukmana Adi Prasetya*", "Defrita Nur Anisa", "Devina Siva Wardani", "Dian Agus Sugih Utomo*", "Eka Fadillah Rahayu", "Ellyananda Wahyu Jati*", "Eunike Caroline Ratri Anastasya*", "Farida Arifatul Khasanah", "Gabriel Manuella Putri Santoso*", "Giraz Putra Hadi", "Kristiana Oktavian*", "Marsya Saela Maulida", "Mezzaluna Prayata Kinanthi", "Misael Krisano Okpara*", "Nabila Putri Safina", "Nayla Yumnakhosyi Zahira", "Niki Saputri", "Nursuwida Jinan Daroha", "Oktaviana Yulfi Triyawati", "Rafael William Chrisfilbert*", "Reyhan Desvelino*", "Sabilla Syafira Dyah Pramesti", "Safira Az Zahra", "Salsa Syahfa Syahvita", "Septia Elima Dewi", "Sitoresmi Ratri Nawastiti*", "Sri Rahayu", "Vika Endang Yasmini", "Wahyu Tri Nur Hidayah", "Widhi Astuty*", "Zahratuss Syiita", "Zaskia Oktavia*"],
+            "XI B": ["Alfina Khoirunisah", "Amin Saputra", "Ani Hanifah", "Aufa Salsabila Afriani", "Bintang Nabateyo*", "Dyotis Prajnadika Adistana***", "Eunike Oprachyntia Yuniar Ch*", "Fardan Septia Bayu Pratama", "Hidayatul Mukaromah", "Hilda Anggita Carolina*", "Imam Muroosyad Miftahul Anwar", "Indah Ayu Anggraeni", "Keysya Cahya Qolbina", "Krisna Andoko*", "Lutfiana Ulfa", "Maulana Riski Saputra", "Maylinda Cantika Putri", "Mayzella Yemima Dwi Ayu Saputri*", "Muflikhah Ariyani", "Muhamad Bagus Irvansyah", "Nazilla Cahaya Oscic Azano", "Nesha Nyais Tiara Wati", "Niha Yatul Mustaghfi-rotul Ulya", "Nisrina Fatchatul Chasanah", "Novi Wahyuningsih", "Nur Rohmah", "Praeschyla Setya Purbaningrum*", "Pranita Dwi Ariyani***", "Raisa Azzahro", "Rossa Atma Negara", "Sriwahyu Lestari", "Timoty Christo Dimas Setyawan*", "Tirza Dea Amanda*", "Ullaya Kiara Nanda", "Wulandari Suryaniko***"],
+            "XI C": ["Agustina Jevani Aza Dharma", "Ahmad Mu'Alim", "Alda Aprilia***", "Aldi Cakka Samoditva***", "Andien Indah Setyowati", "Asti Kirana Dewi", "Avina Citra Yunita", "Azzahra Natasya Sabrina", "Bagus Dwi Cahyo***", "Dedek Kristin Cahaya*", "Eva Candra Intan Aurima", "Evelyn Dhea Anggraeni*", "Fajar Achmad Aryadi", "Febi Putri Rahmasari", "Gavriel Fredy*", "Gladis Aksa Mahardika", "Hizkia Reza Christianto*", "Jeni Afgashina Mega Tirtama", "Lania Putri Anjani", "Luther Jorell Hasian Simanjuntak*", "Nimas Wahyu Khusnul Khotimah", "Oliva Rahmawati Septiyana", "Putri Selfiana Kumalasari", "Raisya Nur Fadila", "Reny Widyastuti", "Revina Sulistia Wati", "Rifky Willyam Mainard", "Riski Saputra", "Risma Ariyanti", "Rivani Auril Zazi", "Rizky Nur Alamsyah", "Sasongko Dwi Pangesti", "Wahyu Erwinda Rahmadani", "Wahyu Ngudi Wiloso", "Yuda Rizky Pambudi", "Yudha Elang Purnama"],
+            "XI D": ["Adhitya Daniel Winarta*", "Afif Ramdani", "Agung Dwi Prayoga", "Aisyah Nur Zahra", "Akbar Eka Sanjaya", "Anastya Putri", "Anggun Retvianasari***", "Arya Dani Saputra", "Arya Kusala Pannya***", "Bagus Cahya Priambodo*", "Candra Agus Tri Kurniawan", "Danu Pratama*", "Desvita Ayu Widyaningrum", "Dewi Nur Annisa", "Erlina Eka Oktaviani", "Fahdan Aditiya Pratama", "Fahrel Adie Rama", "Fahri Abdullah", "Frenda Kurniawan", "Galeh Hendratno", "Ghaffa Davin Ardiansyah", "Habib Ato Illah", "Intan Wahyu Ramadhani", "Kartini", "Magdalena Aulia Resty***", "Muhammad Priansyah", "Narsih", "Raditya Pratama Putra*", "Rafael Satria Utama*", "Rafif Fajar Raditya Pratama", "Risti Andira", "Tegar Satya Raharja", "Tony Yulianto", "Widia Sindy", "Yoel Indra Wahyu Saputra*", "Yudha Pandu Ardhava***"],
+            "XI E": ["Agustian Adi Pratama", "Ahmad Fajar Sidiq", "Alfa Rizki", "Alfino Afnam", "Andi Saputro", "Andika Luki Verdianto", "Andika Wahyu Setiawan", "Aris Faishal Kurniawan", "Atrissa Venda Desthania", "Auriel Wiga Pratama", "Bayu Andriyanto", "Budiati", "Desyana Fitri", "Devi Septia Kurnia Fitri", "Dina Setyaningrum", "Dionisius Davin Susilo****", "Faris Andry Setyawan", "Finza Asska Saputra", "Tegar Ari Andhita", "Gracia Dian Ratriani*", "Hadi Mustofa", "Hapsari Wardhani Putri Anjani", "Jesika Marta Tilova", "Khoirul Anam", "Mohammad Safari", "Muhamad Qoirul Anam", "Muhammad Affandi", "Putri Firda Ariyani", "Riwanda Ardian Putra", "Sahrul Muna", "Sigit Prasetyo", "Sukma Sihwidodo Permadi", "Sutaryanto", "Talbia Nabila Az-Zahra Permata Buana", "Vebya Anastasya Swastika Putri", "Zhaeni Olivia Anggi Saputri"]
+        };
+
+        const classSelect = document.getElementById('kelas');
+        const nameSelect = document.getElementById('nama');
+        const keteranganSelect = document.getElementById('keterangan');
+        const form = document.getElementById('attendanceForm');
+        const messageDiv = document.getElementById('message');
+        const submitBtn = document.getElementById('submitBtn');
+        const infoWaktuDiv = document.getElementById('info-waktu');
+
+        function populateNames() {
+            const selectedClass = classSelect.value;
+            nameSelect.innerHTML = '<option value="" disabled selected>-- Pilih Nama Siswa --</option>';
+            if (selectedClass && students[selectedClass]) {
+                students[selectedClass].forEach(student => {
+                    const option = document.createElement('option');
+                    option.value = student;
+                    option.textContent = student;
+                    nameSelect.appendChild(option);
+                });
+                nameSelect.disabled = false;
+                nameSelect.classList.remove('bg-gray-100');
+            } else {
+                nameSelect.disabled = true;
+                nameSelect.classList.add('bg-gray-100');
+            }
+        }
+
+        function setAttendanceSession() {
+            const now = new Date();
+            const day = now.getDay(); // 0 = Minggu, 1 = Senin, ..., 6 = Sabtu
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+            
+            let session = 'TUTUP';
+            let infoText = 'Presensi saat ini ditutup.';
+            let infoBg = 'bg-gray-200';
+            let infoTextC = 'text-gray-800';
+
+            // Cek Sesi Pagi (07:00 - sebelum sore dimulai)
+            if (hour >= 7) {
+                session = 'PAGI';
+                 infoText = 'Sesi Presensi Pagi (Hadir/Izin/Sakit/Tugas) telah dibuka.';
+                 infoBg = 'bg-blue-100';
+                 infoTextC = 'text-blue-800';
+            }
+
+            // Cek Sesi Sore berdasarkan hari
+            if (day >= 1 && day <= 3) { // Senin - Rabu
+                if (hour > 15 || (hour === 15 && minute >= 30)) {
+                    session = 'SORE';
+                }
+            } else if (day === 4) { // Kamis
+                if (hour > 14 || (hour === 14 && minute >= 40)) {
+                    session = 'SORE';
+                }
+            } else if (day === 5) { // Jumat
+                if (hour >= 14) {
+                    session = 'SORE';
+                }
+            }
+
+            // Update info text jika sesi sore
+             if (session === 'SORE') {
+                infoText = 'Sesi Presensi Sore (Selesai) telah dibuka.';
+                infoBg = 'bg-green-100';
+                infoTextC = 'text-green-800';
+            }
+
+            // Populate options
+            keteranganSelect.innerHTML = '';
+            let options = [];
+            if (session === 'PAGI') {
+                options = ["Hadir", "Izin", "Sakit", "Tugas Sekolah"];
+                submitBtn.disabled = false;
+            } else if (session === 'SORE') {
+                options = ["Selesai"];
+                submitBtn.disabled = false;
+            } else { // TUTUP
+                options = ["Waktu Presensi Habis"];
+                submitBtn.disabled = true;
+            }
+
+            options.forEach(opt => {
+                const option = document.createElement('option');
+                option.value = opt;
+                option.textContent = opt;
+                keteranganSelect.appendChild(option);
+            });
+            
+            // Update UI
+            infoWaktuDiv.textContent = infoText;
+            infoWaktuDiv.className = `mb-4 text-center p-3 rounded-lg text-sm ${infoBg} ${infoTextC}`;
+            if (session === 'TUTUP') {
+                 submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                 submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function showMessage(type, text) {
+            messageDiv.textContent = text;
+            messageDiv.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            if (type === 'success') {
+                messageDiv.classList.add('bg-green-100', 'text-green-800');
+            } else {
+                messageDiv.classList.add('bg-red-100', 'text-red-800');
+            }
+            messageDiv.classList.remove('hidden');
+        }
+
+        classSelect.addEventListener('change', populateNames);
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            const data = {
+                kelas: formData.get('kelas'),
+                nama: formData.get('nama'),
+                keterangan: formData.get('keterangan'),
+            };
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Mengirim...';
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/json' },
+                 body: JSON.stringify(data),
+                 redirect: 'follow'
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.status === 'success') {
+                    showMessage('success', result.message + ' Terima kasih.');
+                    form.reset();
+                    populateNames();
+                    setAttendanceSession();
+                } else {
+                    showMessage('error', result.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                 showMessage('error', 'Terjadi kesalahan. Silakan coba lagi atau hubungi administrator.');
+            })
+            .finally(() => {
+                 setTimeout(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Kirim Absensi';
+                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    setAttendanceSession(); // Re-check session status
+                }, 2000);
+            });
+        });
+        
+        document.addEventListener('DOMContentLoaded', setAttendanceSession);
+    </script>
+</body>
+</html>
+

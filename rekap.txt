@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekapitulasi Presensi - SMAN 1 Getasan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .table-container::-webkit-scrollbar { width: 8px; }
+        .table-container::-webkit-scrollbar-track { background: #f1f1f1; }
+        .table-container::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        .table-container::-webkit-scrollbar-thumb:hover { background: #555; }
+        .sort-indicator {
+            display: inline-block;
+            width: 1em;
+            text-align: right;
+            color: #9CA3AF; /* gray-400 */
+        }
+        .sort-indicator.active {
+            color: #1F2937; /* gray-800 */
+        }
+        th.cursor-pointer:hover {
+            background-color: #F3F4F6; /* gray-200 */
+        }
+        /* Tab styling */
+        .tab-btn.active {
+            border-color: #3B82F6; /* blue-500 */
+            color: #3B82F6;
+            background-color: #EFF6FF; /* blue-50 */
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto p-4 md:p-8">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Rekapitulasi Presensi Siswa</h1>
+            <p class="text-gray-600 mt-2">SMAN 1 Getasan</p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <!-- Tabs -->
+            <div class="mb-4 border-b border-gray-200">
+                <nav class="-mb-px flex space-x-4" aria-label="Tabs">
+                    <button id="tabPagi" class="tab-btn whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm text-gray-500 hover:text-blue-600 hover:border-blue-300">
+                        Rekap Pagi
+                    </button>
+                    <button id="tabSore" class="tab-btn whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm text-gray-500 hover:text-blue-600 hover:border-blue-300">
+                        Rekap Sore
+                    </button>
+                </nav>
+            </div>
+            
+            <!-- Filter Section -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4 items-end">
+                <!-- Filter Nama -->
+                <div class="md:col-span-2">
+                    <label for="searchInput" class="block text-sm font-medium text-gray-700 mb-1">Cari Nama</label>
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Ketik nama siswa..." class="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <!-- Filter Kelas -->
+                <div>
+                    <label for="classFilter" class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+                    <select id="classFilter" class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="semua">Semua Kelas</option>
+                        <option value="X A">X A</option>
+                        <option value="X B">X B</option>
+                        <option value="X C">X C</option>
+                        <option value="X D">X D</option>
+                        <option value="X E">X E</option>
+                        <option value="XI A">XI A</option>
+                        <option value="XI B">XI B</option>
+                        <option value="XI C">XI C</option>
+                        <option value="XI D">XI D</option>
+                        <option value="XI E">XI E</option>
+                    </select>
+                </div>
+                <!-- Filter Tanggal -->
+                <div>
+                    <label for="dateFilter" class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+                    <input type="date" id="dateFilter" class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                 <div class="flex items-center gap-2">
+                    <button id="resetFilterBtn" class="bg-gray-500 text-white p-2 rounded-lg hover:bg-gray-600 transition text-sm flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>
+                        Reset Filter
+                    </button>
+                    <button id="refreshBtn" title="Muat Ulang Data" class="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-600 transition">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5M4 4l1.5 1.5A9 9 0 0120.5 15M20 20l-1.5-1.5A9 9 0 003.5 9" />
+                        </svg>
+                    </button>
+                </div>
+                <span id="lastUpdated" class="text-sm text-gray-500"></span>
+            </div>
+            
+            <div id="loading" class="text-center py-8">
+                <p class="text-gray-600">Memuat data...</p>
+            </div>
+            
+            <div id="error" class="hidden text-center py-8 bg-red-100 text-red-700 rounded-lg">
+                <p id="errorMessage"></p>
+            </div>
+
+            <div class="table-container overflow-x-auto max-h-[60vh]">
+                <table class="min-w-full bg-white">
+                    <thead class="bg-gray-100 sticky top-0">
+                        <tr>
+                            <th class="py-3 px-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider cursor-pointer" data-column="Timestamp">Timestamp <span class="sort-indicator"></span></th>
+                            <th class="py-3 px-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider cursor-pointer" data-column="Nama">Nama Murid <span class="sort-indicator"></span></th>
+                            <th class="py-3 px-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider cursor-pointer" data-column="Kelas">Kelas <span class="sort-indicator"></span></th>
+                            <th class="py-3 px-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider cursor-pointer" data-column="Keterangan">Keterangan <span class="sort-indicator"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="rekapTableBody" class="divide-y divide-gray-200"></tbody>
+                </table>
+            </div>
+             <p id="rowCount" class="text-right mt-4 text-sm text-gray-500"></p>
+        </div>
+    </div>
+
+    <script>
+        const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTPGEiOAzhl34b8l9nI8ctndiyarAIt68LQTBK_v7XNC78vSzzfEDklUUdLydf8h5b6YESL2oBWai28/pub?output=csv';
+        let initialData = [];
+        let currentView = 'pagi'; // 'pagi' or 'sore'
+        const SESI_PAGI_OPTIONS = ['Hadir', 'Izin', 'Sakit', 'Tugas Sekolah'];
+        const SESI_SORE_OPTIONS = ['Selesai'];
+
+        // Default sort state: newest first
+        let sortState = { column: 'Timestamp', direction: 'desc' };
+
+        const tableBody = document.getElementById('rekapTableBody');
+        const loadingDiv = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const errorMessage = document.getElementById('errorMessage');
+        const searchInput = document.getElementById('searchInput');
+        const classFilter = document.getElementById('classFilter');
+        const dateFilter = document.getElementById('dateFilter');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const resetFilterBtn = document.getElementById('resetFilterBtn');
+        const lastUpdatedSpan = document.getElementById('lastUpdated');
+        const rowCountP = document.getElementById('rowCount');
+        const tableHeaders = document.querySelectorAll('thead th');
+        const tabPagi = document.getElementById('tabPagi');
+        const tabSore = document.getElementById('tabSore');
+
+        function formatDateForInput(date) {
+            const d = new Date(date);
+            let month = '' + (d.getMonth() + 1);
+            let day = '' + d.getDate();
+            const year = d.getFullYear();
+            if (month.length < 2) month = '0' + month;
+            if (day.length < 2) day = '0' + day;
+            return [year, month, day].join('-');
+        }
+        
+        async function fetchData() {
+            loadingDiv.style.display = 'block';
+            errorDiv.style.display = 'none';
+            tableBody.innerHTML = '';
+            rowCountP.textContent = '';
+            
+            try {
+                const response = await fetch(`${CSV_URL}&t=${new Date().getTime()}`);
+                if (!response.ok) throw new Error(`Status: ${response.status}`);
+                
+                const csvText = await response.text();
+                initialData = parseCSV(csvText);
+                switchTab(); // Also calls displayData
+                updateLastUpdated();
+
+            } catch (error) {
+                showError(`Tidak dapat memuat data. Periksa URL dan pastikan spreadsheet telah dipublikasikan. (${error.message})`);
+                console.error('Fetch error:', error);
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        }
+
+        function parseCSV(text) {
+            if (!text) return [];
+            const rows = text.trim().split(/\r?\n/).filter(row => row.length > 0);
+            return rows.length <= 1 ? [] : rows.slice(1).map(row => row.split(','));
+        }
+
+        function displayData() {
+            const nameFilter = searchInput.value.toLowerCase();
+            const selectedClass = classFilter.value;
+            const selectedDate = dateFilter.value;
+
+            // 1. Filter by session (Pagi/Sore)
+            let sessionData = initialData.filter(row => {
+                if(row.length < 4) return false;
+                const keterangan = row[3].trim();
+                if (currentView === 'pagi') {
+                    return SESI_PAGI_OPTIONS.includes(keterangan);
+                } else { // sore
+                    return SESI_SORE_OPTIONS.includes(keterangan);
+                }
+            });
+
+            // 2. Filter by user inputs
+            let processedData = sessionData.filter(row => {
+                const [timestamp, nama, kelas, keterangan] = row;
+                
+                const recordDate = new Date(timestamp.split(' ')[0]);
+                const recordDateString = !isNaN(recordDate) ? formatDateForInput(recordDate) : '';
+
+                const nameMatch = nama.toLowerCase().includes(nameFilter);
+                const classMatch = selectedClass === 'semua' || kelas.trim() === selectedClass;
+                const dateMatch = !selectedDate || recordDateString === selectedDate;
+
+                return nameMatch && classMatch && dateMatch;
+            });
+            
+            // 3. Sort data
+            processedData.sort((a, b) => {
+                const colIndexMap = { 'Timestamp': 0, 'Nama': 1, 'Kelas': 2, 'Keterangan': 3 };
+                const index = colIndexMap[sortState.column];
+
+                let valA = a[index] ? a[index].trim() : '';
+                let valB = b[index] ? b[index].trim() : '';
+                
+                let comparison = 0;
+                if (sortState.column === 'Timestamp') {
+                    // Compare as dates
+                    comparison = new Date(valB) - new Date(valA);
+                } else {
+                    // Compare as strings
+                    comparison = valA.localeCompare(valB, 'id-ID', { sensitivity: 'base' });
+                }
+
+                // Reverse if direction is descending (except for Timestamp which is already reversed)
+                if (sortState.direction === 'desc' && sortState.column !== 'Timestamp') {
+                    return -comparison;
+                }
+                 if (sortState.direction === 'asc' && sortState.column === 'Timestamp') {
+                    return -comparison;
+                }
+                return comparison;
+            });
+
+            // 4. Display data
+            tableBody.innerHTML = '';
+            
+            if (processedData.length === 0) {
+                 tableBody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-gray-500">Tidak ada data yang cocok dengan filter yang diterapkan.</td></tr>`;
+            } else {
+                processedData.forEach(row => {
+                    const [timestamp, nama, kelas, keterangan] = row;
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50 transition';
+                    tr.innerHTML = `
+                        <td class="py-3 px-4 text-sm text-gray-700">${timestamp}</td>
+                        <td class="py-3 px-4 text-sm text-gray-900 font-medium">${nama}</td>
+                        <td class="py-3 px-4 text-sm text-gray-700">${kelas}</td>
+                        <td class="py-3 px-4 text-sm text-gray-700">${keterangan}</td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            }
+            rowCountP.textContent = `Menampilkan ${processedData.length} data.`;
+            updateSortIndicators();
+        }
+        
+        function resetFilters() {
+            searchInput.value = '';
+            classFilter.value = 'semua';
+            dateFilter.value = '';
+            sortState = { column: 'Timestamp', direction: 'desc' }; // Reset to default sort
+            displayData();
+        }
+
+        function showError(message) {
+            loadingDiv.style.display = 'none';
+            errorMessage.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function updateLastUpdated() {
+             const now = new Date();
+             lastUpdatedSpan.textContent = `Update terakhir: ${now.toLocaleTimeString('id-ID')}`;
+        }
+        
+        function updateSortIndicators() {
+            tableHeaders.forEach(header => {
+                const indicator = header.querySelector('.sort-indicator');
+                if (!indicator) return;
+                
+                if (header.dataset.column === sortState.column) {
+                    indicator.textContent = sortState.direction === 'asc' ? '▲' : '▼';
+                    indicator.classList.add('active');
+                } else {
+                    indicator.textContent = '';
+                    indicator.classList.remove('active');
+                }
+            });
+        }
+
+        function switchTab(view) {
+            if (view) currentView = view; // Update current view if provided
+            
+            if (currentView === 'pagi') {
+                tabPagi.classList.add('active');
+                tabSore.classList.remove('active');
+            } else {
+                tabSore.classList.add('active');
+                tabPagi.classList.remove('active');
+            }
+            // Reset sort to default when switching tabs for better user experience
+            sortState = { column: 'Timestamp', direction: 'desc' };
+            displayData();
+        }
+
+        tableHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                const column = header.dataset.column;
+                if (!column) return;
+
+                const isAscending = sortState.direction === 'asc';
+                
+                if (sortState.column === column) {
+                    sortState.direction = isAscending ? 'desc' : 'asc';
+                } else {
+                    sortState.column = column;
+                    sortState.direction = 'asc';
+                }
+                displayData();
+            });
+        });
+        
+        searchInput.addEventListener('input', displayData);
+        classFilter.addEventListener('change', displayData);
+        dateFilter.addEventListener('change', displayData);
+        refreshBtn.addEventListener('click', fetchData);
+        resetFilterBtn.addEventListener('click', resetFilters);
+        tabPagi.addEventListener('click', () => switchTab('pagi'));
+        tabSore.addEventListener('click', () => switchTab('sore'));
+
+        document.addEventListener('DOMContentLoaded', fetchData);
+    </script>
+</body>
+</html>
+
